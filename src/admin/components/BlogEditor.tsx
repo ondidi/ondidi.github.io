@@ -24,6 +24,8 @@ export default function BlogEditor() {
   const [dataPublicacao, setDataPublicacao] = useState("");
   const [tempoLeitura, setTempoLeitura] = useState("");
   const [imagemPrincipal, setImagemPrincipal] = useState("");
+  const [imagemArquivo, setImagemArquivo] = useState<File | null>(null);
+  const [imagemPreview, setImagemPreview] = useState("");
 
   useEffect(() => {
     async function carregarArtigo() {
@@ -48,75 +50,116 @@ export default function BlogEditor() {
       setDataPublicacao(data.data_publicacao || "");
       setTempoLeitura(data.tempo_leitura || "");
       setImagemPrincipal(data.imagem_principal || "");
+      setImagemPreview(data.imagem_principal || "");
     }
 
     carregarArtigo();
   }, [id]);
 
+  
   async function publicar() {
-    console.log("ENTROU EM PUBLICAR");
+    const slug = titulo
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+
+    // Primeiro salva o artigo e obtém seu ID
+    const dadosArtigo = {
+      titulo,
+      slug,
+      chamada,
+      titulo_completo: tituloCompleto,
+      destaque,
+      texto_completo: textoCompleto,
+      data_publicacao: dataPublicacao,
+      tempo_leitura: tempoLeitura,
+      status: "Publicado",
+    };
 
     let resultado;
-    const slug = titulo
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
 
     if (id) {
-    resultado = await supabase
-      .from("artigos")
-      .update({
-        titulo,
-        slug,
-        chamada,
-        titulo_completo: tituloCompleto,
-        destaque,
-        texto_completo: textoCompleto,
-        data_publicacao: dataPublicacao,
-        tempo_leitura: tempoLeitura,
-        imagem_principal: imagemPrincipal,
-        status: "Publicado",
-      })
-      .eq("id", id)
-      .select();
-  } else {
-    resultado = await supabase
-      .from("artigos")
-      .insert([
-        {
-          titulo,
-          slug,
-          chamada,
-          titulo_completo: tituloCompleto,
-          destaque,
-          texto_completo: textoCompleto,
-          data_publicacao: dataPublicacao,
-          tempo_leitura: tempoLeitura,
-          imagem_principal: imagemPrincipal,
-          status: "Publicado",
+      resultado = await supabase
+        .from("artigos")
+        .update(dadosArtigo)
+        .eq("id", id)
+        .select("id")
+        .single();
+    } else {
+      resultado = await supabase
+        .from("artigos")
+        .insert([{
+          ...dadosArtigo,
           destaque_home: false,
-        },
-      ])
-      .select();
+        }])
+        .select("id")
+        .single();
+    }
+
+    if (resultado.error || !resultado.data) {
+      console.error(resultado.error);
+      alert("Erro ao salvar artigo.");
+      return;
+    }
+
+    const artigoId = resultado.data.id;
+
+    // Se uma nova foto foi selecionada, envia ao Storage
+    if (imagemArquivo) {
+
+        const { data: sessao } = await supabase.auth.getSession();
+
+        console.log("[Blog] Sessão:", {
+          autenticado: !!sessao.session,
+          usuario: sessao.session?.user.id,
+          role: sessao.session?.user.role
+        });
+
+      const extensao = imagemArquivo.name.split(".").pop()?.toLowerCase() || "png";
+      const nomeArquivo = `imagem-principal.${extensao}`;
+      const caminho = `${artigoId}/${nomeArquivo}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("artigos")
+        .upload(caminho, imagemArquivo, {
+          upsert: true,
+          contentType: imagemArquivo.type,
+        });
+
+      if (uploadError) {
+        console.error(uploadError);
+        alert("Artigo salvo, mas houve erro no envio da imagem.");
+        return;
+      }
+
+      const { data: urlData } = supabase.storage
+        .from("artigos")
+        .getPublicUrl(caminho);
+
+      const { error: imagemError } = await supabase
+        .from("artigos")
+        .update({
+          imagem_principal: `${urlData.publicUrl}?v=${Date.now()}`,
+        })
+        .eq("id", artigoId);
+
+      if (imagemError) {
+        console.error(imagemError);
+        alert("Artigo salvo, mas não foi possível atualizar a imagem.");
+        return;
+      }
+    }
+
+    alert(
+      id
+        ? "Artigo atualizado com sucesso!"
+        : "Artigo publicado com sucesso!"
+    );
   }
 
-  const { error } = resultado;
-
-  if (error) {
-    console.error(error);
-    alert("Erro ao salvar artigo.");
-    return;
-  }
-
-  alert(
-    id
-      ? "Artigo atualizado com sucesso!"
-      : "Artigo publicado com sucesso!"
-  );
-  }
 
   return (
     <div className="admin-page">
@@ -135,9 +178,9 @@ export default function BlogEditor() {
         <div className="blog-chamada">
 
           <div className="upload-principal">
-                        {imagemPrincipal ? (
+            {imagemPreview || imagemPrincipal ? (
               <img
-                src={imagemPrincipal}
+                src={imagemPreview || imagemPrincipal}
                 alt="Preview"
                 className="preview-imagem"
               />
@@ -157,18 +200,13 @@ export default function BlogEditor() {
               type="file"
               accept="image/*"
               onChange={(e) => {
-                const arquivo = e.target.files?.[0];
+              const arquivo = e.target.files?.[0];
 
-                if (!arquivo) return;
+              if (!arquivo) return;
 
-                const reader = new FileReader();
-
-                reader.onload = () => {
-                  setImagemPrincipal(reader.result as string);
-                };
-
-                reader.readAsDataURL(arquivo);
-              }}
+              setImagemArquivo(arquivo);
+              setImagemPreview(URL.createObjectURL(arquivo));
+            }}
             />
           </div>
 
