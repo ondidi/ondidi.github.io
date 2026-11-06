@@ -19,15 +19,11 @@ export default function Hero() {
             <div className={styles.overlay}>
 
                 <h1 className={styles.title}>
-                    A vida se organiza em movimento.
+                    A chegada não é condição à felicidade...
                 </h1>
 
                 <p className={styles.subtitle}>
                     A JORNADA É O CAMINHO.
-                </p>
-
-                <p className={styles.subtitle}>
-                    Viver não é chegar, mas seguir.
                 </p>
 
             </div>

@@ -38,21 +38,17 @@ export default function BlogFeatured({ artigo }: Props) {
 
             </div>
 
+                    {artigo.imagem_principal?.startsWith("http") && (
             <div className={styles.image}>
-
                 <Image
-                    src={
-                        artigo.imagem_principal?.startsWith("http")
-                            ? artigo.imagem_principal
-                            : "https://udyltmkwhmizfucdnjip.supabase.co/storage/v1/object/public/artigos/38/imagem-principal.png"
-                    }
+                    src={artigo.imagem_principal}
                     alt={artigo.titulo}
                     fill
                     priority
                     style={{ objectFit: "cover" }}
                 />
-
             </div>
+        )}
 
         </section>
 
