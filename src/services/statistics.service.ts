@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { adventures } from "@/data/adventures";
+import StatisticsTimeline from "@/components/statistics/timeline/StatisticsTimeline";
 
 export type StatisticsOverview = {
     rides: number;
@@ -15,7 +16,103 @@ export type StatisticsOverview = {
     longestRide: number;
     longestRideYear: number;
 };
+
+export type AnnualHistoryItem = {
+    year: number;
+    rides: number;
+    distance: number;
+    hours: number;
+    calories: number;
+    elevation: number;
+    averageSpeed: number;
+    longestRide: number;
+    shortestRide: number;
+    monthly: {
+        month: number;
+        rides: number;
+        distance: number;
+        hours: number;
+        calories: number;
+        elevation: number;
+    }[];
+};
+
 class StatisticsService {
+
+    private parseDuration(duracao: string | null): number {
+        if (!duracao) return 0;
+
+        const [horas, minutos, segundos] = duracao
+            .split(":")
+            .map(Number);
+
+        return horas * 3600 + minutos * 60 + segundos;
+    }
+
+        async getAnnualHistory(): Promise<AnnualHistoryItem[]> {
+        const atividades = await this.getAllActivities();
+        const currentYear = new Date().getFullYear();
+
+        const result: AnnualHistoryItem[] = [];
+
+        for (let year = 2009; year <= currentYear; year++) {
+            const registrosAno = atividades.filter(
+                (atividade) => atividade.data?.slice(0, 4) === String(year)
+            );
+
+            const monthly = [];
+
+            for (let month = 1; month <= 12; month++) {
+                const registrosMes = registrosAno.filter(
+                    (atividade) =>
+                        Number(atividade.data?.slice(5, 7)) === month
+                );
+
+                const monthHours = registrosMes.reduce(
+                    (total, atividade) =>
+                        total + this.parseDuration(atividade.duracao),
+                    0
+                ) / 3600;
+
+                monthly.push({
+                    month,
+                    rides: registrosMes.length,
+                    distance: registrosMes.reduce(
+                        (total, atividade) => total + Number(atividade.distancia ?? 0), 0
+                    ),
+                    hours: monthHours,
+                    calories: registrosMes.reduce(
+                        (total, atividade) => total + Number(atividade.calorias ?? 0), 0
+                    ),
+                    elevation: registrosMes.reduce(
+                        (total, atividade) => total + Number(atividade.ganho_elevacao ?? 0), 0
+                    ),
+                });
+            }
+
+            const hours = monthly.reduce((total, item) => total + item.hours, 0);
+            const distance = monthly.reduce((total, item) => total + item.distance, 0);
+
+            const distancesValidas = registrosAno
+                .map((atividade) => Number(atividade.distancia ?? 0))
+                .filter((valor) => valor > 0);
+
+            result.push({
+                year,
+                rides: registrosAno.length,
+                distance,
+                hours,
+                calories: monthly.reduce((total, item) => total + item.calories, 0),
+                elevation: monthly.reduce((total, item) => total + item.elevation, 0),
+                averageSpeed: hours > 0 ? distance / hours : 0,
+                longestRide: distancesValidas.length ? Math.max(...distancesValidas) : 0,
+                shortestRide: distancesValidas.length ? Math.min(...distancesValidas) : 0,
+                monthly,
+            });
+        }
+
+        return result.reverse();
+    }
 
     async getOverview(): Promise<StatisticsOverview> {
 
@@ -46,7 +143,9 @@ class StatisticsService {
                 longestRide: 0,
                 longestRideYear: 0,
             };
+            
         }
+        
 
         const atividades = data ?? [];
 
@@ -224,9 +323,40 @@ class StatisticsService {
             longestRideYear,
 
         };
+    } 
+        private async getAllActivities() {
+            const pageSize = 1000;
+            let from = 0;
+            let allActivities: any[] = [];
+
+        while (true) {
+            const { data, error } = await supabase
+                .from("atividades")
+                .select(
+                    "data, distancia, duracao, calorias, ganho_elevacao"
+                )
+                .gte("data", "2009-01-01")
+                .order("data", { ascending: true })
+                .range(from, from + pageSize - 1);
+
+            if (error) {
+                throw error;
+            }
+
+            allActivities = allActivities.concat(data ?? []);
+
+            if (!data || data.length < pageSize) {
+                break;
+            }
+
+            from += pageSize;
+        }
+
+        return allActivities;
+    }
 
     }
 
-}
+
 
 export default new StatisticsService();

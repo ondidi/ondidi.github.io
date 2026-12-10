@@ -1,5 +1,6 @@
 import PageLayout from "@/components/layout/PageLayout";
 import StatisticsYear from "@/components/statistics/year/StatisticsYear";
+import StatisticsTimeline from "@/components/statistics/timeline/StatisticsTimeline";
 
 import {
   StatisticsCover,
@@ -18,7 +19,8 @@ export default function EstatisticasPage() {
         <StatisticsToday />
         <StatisticsPerformance />
         <StatisticsYear />
-      </div>
+        <StatisticsTimeline />
+    </div>
     </PageLayout>
   );
 }

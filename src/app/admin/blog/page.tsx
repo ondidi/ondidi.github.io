@@ -31,7 +31,10 @@ export default function BlogAdmin() {
         .order("id", { ascending: false });
 
       if (error) {
-        console.error(error);
+        console.error(
+          "[Admin Blog] Erro ao carregar artigos:",
+          JSON.stringify(error, null, 2)
+        );
         return;
       }
 
