@@ -11,6 +11,7 @@ import {
     Route,
     Gauge,
     CalendarDays,
+    Award,
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
@@ -48,6 +49,9 @@ function formatCompact(value: number | undefined): string {
 
 export default function StatisticsOverview() {
 
+    const [recordYear, setRecordYear] = useState<number>(0);
+    const [recordDistance, setRecordDistance] = useState<number>(0);
+
     const [overview, setOverview] =
         useState<StatisticsOverviewType | null>(null);
 
@@ -55,11 +59,35 @@ export default function StatisticsOverview() {
 
         async function load() {
 
-            const data =
-                await statisticsService.getOverview();
+            try {
+                const data =
+                    await statisticsService.getOverview();
 
-            setOverview(data);
+                setOverview(data);
 
+                const history =
+                    await statisticsService.getAnnualHistory();
+
+                if (history.length > 0) {
+
+                    const record = history.reduce(
+                        (best, item) =>
+                            item.distance > best.distance
+                                ? item
+                                : best,
+                        history[0]
+                    );
+
+                    setRecordYear(record.year);
+                    setRecordDistance(record.distance);
+                }
+
+            } catch (error) {
+                console.error(
+                    "Erro ao carregar estatísticas:",
+                    error
+                );
+            }
         }
 
         load();
@@ -177,6 +205,13 @@ export default function StatisticsOverview() {
                     title="ANO"
                     subtitle="DO PEDAL"
                     value={overview.longestRideYear}
+                />
+                <OverviewCard
+                    icon={<Award />}
+                    title="RECORDE"
+                    subtitle="PEDALADA ANUAL"
+                    value={`${Math.round(recordDistance).toLocaleString("pt-BR")} km`}
+                    unit={String(recordYear)}
                 />
 
             </div>
