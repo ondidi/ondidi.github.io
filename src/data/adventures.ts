@@ -1322,6 +1322,58 @@ export const adventures = [
             count: 29,
             caption: "'Paisagens, desafios e bons momentos'"
         }
+    },
+
+    {
+    id: 32,
+    slug: "Cardoso",
+
+    menu: {
+        title: "Ilha do Cardoso - SP",
+        year: 2026,
+        image: "/img/cardoso/thumb.webp"
+    },
+
+    home: {
+        featured: true,
+        city: "Ilha do Cardoso",
+        distance: 60,
+        difficulty: "moderada",
+        date: "2026-12-12"
+    },
+
+    hero: {
+        image: "/img/cardoso/tophero.webp",
+        title: "Iguape/Ilha do Cardoso"
+    },
+
+    info: {
+        published: "14 de dezembro de 2026",
+
+        description: `
+        A região de Ilha Comprida, Cananéia e arredores está se tornando uma velha conhecida. O lugar é lindo, e esta é a terceira vez que percorro seus 60 quilômetros de areia. Desta vez, partimos de Iguape com um grupo de pedal com quem compartilho alegrias, aventuras e boas histórias.
+    É época de encerrar o ano, rever alguns conceitos e pedalar com o mar ao lado. Poesia pura.
+    Neste ano, o destino escolhido foi a paradisíaca Ilha do Cardoso e outros pontos atrativos da região. Deixamos as bikes em Cananéia e seguimos de barco, todos juntos, para explorar o lugar. Banho de mar, cachoeira e trilha. Uma daquelas experiências em que a bicicleta é apenas parte de uma aventura muito maior.
+    Pode parecer fácil quando dizemos que o pedal foi na praia, mas é um dos mais exigentes. O giro é constante, praticamente em um único cog. Não há subida nem descida para dar aquele refresco às pernas. Manter médias mais altas exige bastante esforço. E as travessias pelos pequenos canais que deságuam no mar tornam o percurso ainda mais travado.
+    Mas dizer que o conjunto da aventura foi muito bacana é pouco. Foi sensacional! Novos lugares, uma cultura local com suas particularidades e experiências gastronômicas que também fazem valer a viagem.
+    Encerro o ano com nove aventuras, que começou com a Rota Márcia Prado, que já está nos planos para retomarmos em 2027. Ao todo, foram mais de 6 mil quilômetros pedalados, entre treino, pedias longos e de finais de semana.
+
+            `
+        },
+
+        route: {
+            gpx: "/gpx/cardoso.gpx"
+        },
+
+        gallery: {
+            folder: "cardoso",
+            prefix: "icard",
+            extension: "webp",
+            count: 33,
+            caption: "'Areia, mar, trilhas, cachoeiras...'"
+
+
+        }
     }
 
 ];
