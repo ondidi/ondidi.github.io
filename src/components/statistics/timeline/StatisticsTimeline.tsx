@@ -64,6 +64,7 @@ export default function StatisticsTimeline() {
   const [history, setHistory] = useState<AnnualHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [showTopFive, setShowTopFive] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -99,10 +100,17 @@ export default function StatisticsTimeline() {
   }, []);
 
   const selectedField = metricFields[metric];
+  const displayedHistory = showTopFive
+  ? [...history]
+      .sort((a, b) => b.distance - a.distance)
+      .slice(0, 5)
+  : history;
 
   const maxValue = Math.max(
     0,
-    ...history.map((item) => Number(item[selectedField]))
+    ...displayedHistory.map((item) =>
+      Number(showTopFive ? item.distance : item[selectedField])
+    )
   );
 
   const selectedMetric = metrics.find(
@@ -112,11 +120,21 @@ export default function StatisticsTimeline() {
   return (
     <section className={styles.container}>
       <header className={styles.header}>
-        <div className={styles.title}>
-          <CalendarDays size={20} />
-          <h2>TIMELINE POR ANO</h2>
-        </div>
+  <div className={styles.title}>
+    <CalendarDays size={20} />
+    <h2>{showTopFive ? "TOP 5 — ANOS MAIS PEDALADOS" : "TIMELINE POR ANO"}</h2>
+  </div>
 
+  <div className={styles.controls}>
+      <button
+        type="button"
+        className={styles.toggle}
+        onClick={() => setShowTopFive(!showTopFive)}
+      >
+        {showTopFive ? "Todos os anos" : "Top 5"}
+      </button>
+
+      {!showTopFive && (
         <div className={styles.selector}>
           <select
             value={metric}
@@ -133,7 +151,9 @@ export default function StatisticsTimeline() {
           </select>
           <ChevronDown size={16} />
         </div>
-      </header>
+      )}
+    </div>
+  </header>
 
       {loading ? (
         <p>Carregando histórico...</p>
@@ -141,14 +161,18 @@ export default function StatisticsTimeline() {
         <p>Não foi possível carregar o histórico.</p>
       ) : (
         <div className={styles.list}>
-          {history.map((item) => {
-            const value = Number(item[selectedField]);
+          {displayedHistory.map((item, index) => {
+            const value = Number(
+              showTopFive ? item.distance : item[selectedField]
+            );
             const width =
               maxValue > 0 ? (value / maxValue) * 100 : 0;
 
             return (
               <div className={styles.row} key={item.year}>
-                <span className={styles.year}>{item.year}</span>
+                <span className={styles.year}>
+                  {item.year}
+                </span>
 
                 <div className={styles.track}>
                   <div
@@ -158,7 +182,7 @@ export default function StatisticsTimeline() {
                 </div>
 
                 <span className={styles.value}>
-                  {formatValue(value, metric)}
+                  {formatValue(value, showTopFive ? "distance" : metric)}
                 </span>
               </div>
             );
