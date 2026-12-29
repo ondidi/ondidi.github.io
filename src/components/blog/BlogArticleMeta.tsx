@@ -33,13 +33,18 @@ export default function BlogArticleMeta({
         }
 
     }
-    function formatarData(data: string) {
+    
+    function formatarData(data?: string | null) {
 
-    const [ano, mes, dia] = data.split("-");
+        if (!data) return "Data não informada";
 
-    return `${dia}/${mes}/${ano}`;
+        const [ano, mes, dia] = data.substring(0, 10).split("-");
 
+        if (!ano || !mes || !dia) return "Data não informada";
+
+        return `${dia}/${mes}/${ano}`;
     }
+
 
     return (
 

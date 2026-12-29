@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { adventures } from "@/data/adventures";
-import StatisticsTimeline from "@/components/statistics/timeline/StatisticsTimeline";
+
 
 export type StatisticsOverview = {
     rides: number;

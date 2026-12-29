@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className={styles.footer}>
       <p>
-        © 2026 - Diógenes (Didi) Pasqualini. Todos os direitos reservados.
+        © 2027 - Diógenes (Didi) Pasqualini. Todos os direitos reservados.
       </p>
     </footer>
   );
