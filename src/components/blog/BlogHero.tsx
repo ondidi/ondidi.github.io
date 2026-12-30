@@ -35,9 +35,7 @@ export default function BlogHero() {
                     Início
                 </Link>
 
-                <Link href="/blog/textos">
-                    Textos
-                </Link>
+
 
             </nav>
 

@@ -102,7 +102,7 @@ export default function BlogArticleMeta({
                 >
 
                     <Image
-                        src="/img/icons/send.svg"
+                        src="/img/icons/Send.svg"
                         alt="Compartilhar"
                         width={18}
                         height={18}

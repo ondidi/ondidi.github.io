@@ -131,11 +131,6 @@
     color: #a33;
 }
 
-/* Botão de retorno: exclusivo do celular */
-
-.backButton {
-    display: none;
-}
 
 @media (max-width: 900px) {
 

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 import BlogArticleMeta from "./BlogArticleMeta";
@@ -26,6 +26,19 @@ export default function BlogReader({
     const [visualizacaoMobile, setVisualizacaoMobile] = useState<
         "lista" | "leitura"
     >("lista");
+    useEffect(() => {
+        function voltarParaLista() {
+            if (window.location.hash === "#lista-textos") {
+                setVisualizacaoMobile("lista");
+            }
+        }
+
+        window.addEventListener("hashchange", voltarParaLista);
+
+        return () => {
+            window.removeEventListener("hashchange", voltarParaLista);
+        };
+    }, []);
 
     async function selecionarArtigo(slug: string) {
 
@@ -87,13 +100,7 @@ export default function BlogReader({
                 }`}
             >
 
-                <button
-                    type="button"
-                    className={styles.backButton}
-                    onClick={() => setVisualizacaoMobile("lista")}
-                >
-                    ← Todos os textos
-                </button>
+
 
                 {artigo && (
                     <>
@@ -141,6 +148,7 @@ export default function BlogReader({
             </main>
 
             <aside
+                id="lista-textos"
                 className={`${styles.sidebar} ${
                     visualizacaoMobile === "lista"
                         ? styles.mobileList
