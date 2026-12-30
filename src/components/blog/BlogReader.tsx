@@ -23,14 +23,19 @@ export default function BlogReader({
     const [fontScale, setFontScale] = useState(0);
     const [loading, setLoading] = useState(false);
     const [erro, setErro] = useState("");
+    const [visualizacaoMobile, setVisualizacaoMobile] = useState<
+        "lista" | "leitura"
+    >("lista");
 
     async function selecionarArtigo(slug: string) {
 
-        if (slug === artigo?.slug) return;
+        if (slug === artigo?.slug) {
+            setVisualizacaoMobile("leitura");
+            return;
+        }
 
         setLoading(true);
         setErro("");
-        setFontScale(0);
 
         try {
             const response = await fetch(
@@ -44,6 +49,8 @@ export default function BlogReader({
             const novoArtigo = await response.json();
 
             setArtigo(novoArtigo);
+            setFontScale(0);
+            setVisualizacaoMobile("leitura");
 
         } catch (error) {
             console.error(error);
@@ -72,7 +79,21 @@ export default function BlogReader({
     return (
         <div className={styles.reader}>
 
-            <main className={styles.articleArea}>
+            <main
+                className={`${styles.articleArea} ${
+                    visualizacaoMobile === "leitura"
+                        ? styles.mobileReading
+                        : ""
+                }`}
+            >
+
+                <button
+                    type="button"
+                    className={styles.backButton}
+                    onClick={() => setVisualizacaoMobile("lista")}
+                >
+                    ← Todos os textos
+                </button>
 
                 {artigo && (
                     <>
@@ -119,7 +140,13 @@ export default function BlogReader({
 
             </main>
 
-            <aside className={styles.sidebar}>
+            <aside
+                className={`${styles.sidebar} ${
+                    visualizacaoMobile === "lista"
+                        ? styles.mobileList
+                        : ""
+                }`}
+            >
 
                 <h2>Todos os textos</h2>
 
@@ -135,6 +162,7 @@ export default function BlogReader({
                             key={item.id}
                             type="button"
                             onClick={() => selecionarArtigo(item.slug)}
+                            disabled={loading}
                             className={`${styles.listItem} ${
                                 artigo?.slug === item.slug
                                     ? styles.active

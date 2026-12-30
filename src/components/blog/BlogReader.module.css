@@ -131,6 +131,12 @@
     color: #a33;
 }
 
+/* Botão de retorno: exclusivo do celular */
+
+.backButton {
+    display: none;
+}
+
 @media (max-width: 900px) {
 
     .reader {
@@ -149,6 +155,48 @@
 
 @media (max-width: 600px) {
 
+    .reader {
+        display: block;
+        margin: 15px auto 25px;
+        padding: 0 12px;
+    }
+
+    /* Inicialmente, mostra somente a lista */
+
+    .articleArea {
+        display: none;
+    }
+
+    .sidebar {
+        display: none;
+        padding: 18px;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .mobileList {
+        display: block;
+    }
+
+    /* Ao selecionar um texto, mostra a leitura */
+
+    .articleArea.mobileReading {
+        display: block;
+    }
+
+    .backButton {
+        display: inline-block;
+        margin: 0 0 20px;
+        padding: 10px 15px;
+        border: 1px solid #ded8cd;
+        border-radius: 8px;
+        background: #F7F3EB;
+        color: #294A57;
+        font-size: .95rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
     .articleHeader {
         padding: 0 12px;
         margin: 15px auto 25px;
@@ -160,10 +208,6 @@
 
     .articleHeader p {
         font-size: 1.1rem;
-    }
-
-    .sidebar {
-        padding: 18px;
     }
 
 }
